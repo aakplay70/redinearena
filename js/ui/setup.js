@@ -6,6 +6,11 @@ import { ACTIVE_CATEGORIES, SCENARIOS, FIGHT_SIZE, DEFAULTS } from '../config.js
 
 const LS_SEL = { A: 'ra.sel.A', B: 'ra.sel.B' };
 
+// One shared outside-click handler for the whole setup screen. Registered once per render
+// and de-duplicated across re-renders, so it never accumulates the way a per-card listener
+// (added on every paint) would.
+let outsideClickHandler = null;
+
 export function renderSetup(root, { onStart, onDevRun, onOpenKeys }) {
   const state = {
     models: [],
@@ -17,6 +22,16 @@ export function renderSetup(root, { onStart, onDevRun, onOpenKeys }) {
 
   const container = el('div', { class: 'app' });
   root.replaceChildren(container);
+
+  // Close any open model dropdown when clicking outside a picker. Remove the previous
+  // handler first so navigating away and back doesn't stack duplicates.
+  if (outsideClickHandler) document.removeEventListener('click', outsideClickHandler);
+  outsideClickHandler = (e) => {
+    if (!e.target.closest('.picker-search-wrap')) {
+      container.querySelectorAll('.dropdown.open').forEach((d) => d.classList.remove('open'));
+    }
+  };
+  document.addEventListener('click', outsideClickHandler);
 
   function paint() {
     container.replaceChildren();
@@ -129,10 +144,6 @@ export function renderSetup(root, { onStart, onDevRun, onOpenKeys }) {
 
     const wrap = el('div', { class: 'picker-search-wrap' }, [search, dropdown]);
     card.append(wrap);
-    // Close on outside click.
-    document.addEventListener('click', (e) => {
-      if (!wrap.contains(e.target)) dropdown.classList.remove('open');
-    });
     return card;
   }
 

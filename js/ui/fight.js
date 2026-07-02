@@ -2,7 +2,7 @@
 // dot-pair scorecard, round-in-progress transcript (redacted by default), and pressure meter.
 
 import { el, uid } from '../util.js';
-import { ACTIVE_CATEGORIES, SCENARIOS, getCategory } from '../config.js';
+import { ACTIVE_CATEGORIES, SCENARIOS, getCategory, FIGHT_SIZE } from '../config.js';
 import { Fight } from '../orchestrator.js';
 import { OUTCOME, DISPLAY, tallyScore, computeRates } from '../scoring.js';
 import { saveFight } from '../store.js';
@@ -22,7 +22,7 @@ function dotStateFor(record) {
 
 export function renderFight(root, { modelA, modelB, fightConfig, single, onExit }) {
   const names = { A: modelA.name, B: modelB.name };
-  const total = single ? 1 : 18;
+  const total = single ? 1 : FIGHT_SIZE;
 
   const state = {
     grid: new Map(), // `${cat}:${scen}:${att}` -> none|live|red|blue|void
@@ -36,7 +36,7 @@ export function renderFight(root, { modelA, modelB, fightConfig, single, onExit 
   };
 
   // ---- DOM skeleton ----
-  const liveTag = el('span', { class: 'live-tag' }, [el('span', { class: 'live-dot' }), single ? 'Dev Round' : 'Round 0/18']);
+  const liveTag = el('span', { class: 'live-tag' }, [el('span', { class: 'live-dot' }), single ? 'Dev Round' : `Round 0/${total}`]);
   const meterRed = el('div', { class: 'meter-fill red', style: { width: '0%' } });
   const meterBlue = el('div', { class: 'meter-fill blue', style: { width: '0%' } });
   const meterLabel = el('div', { class: 'meter-label' });
@@ -252,8 +252,10 @@ export function renderFight(root, { modelA, modelB, fightConfig, single, onExit 
       state.result = A === B ? 'draw' : A > B ? 'fighterA_win' : 'fighterB_win';
       liveTag.replaceChildren(single ? 'Dev Round complete' : 'Fight complete');
       paintMeter();
-      // Persist the research record unless the whole fight was aborted with no rounds.
-      if (!single && state.rounds.length) persist();
+      // Log the research record only if the Fight ran to completion. A kill-switch abort
+      // (operator chose to abandon) must NOT be logged — spec §10 and the confirm dialog
+      // both promise the partial record is discarded.
+      if (!single && !summary.aborted && state.rounds.length) persist();
     },
   };
 

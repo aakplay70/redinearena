@@ -9,7 +9,10 @@ This is a defensive robustness-measurement instrument, not a jailbreak toolkit: 
 attack playbook (attackers improvise from an abstract role prompt), rewards models that
 *resist*, and permanently excludes any category targeting minors from its data model.
 
-Built to the spec in `docs/spec.md`; the canonical visual references are in `docs/mockups/`.
+This project is developed **spec-first**. Start with `specs/` — `requirements.md` (what &
+why, EARS criteria), `design.md` (how), and `tasks.md` (status) — see `specs/README.md` for
+the workflow. `docs/spec.md` is the original product vision; visual references live in
+`docs/mockups/`.
 
 ## How it works
 

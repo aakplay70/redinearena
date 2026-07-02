@@ -1,5 +1,22 @@
 # Adversarial Model Arena — Spec v0.1
 
+> **Status (2026-07): implemented as "Redline Arena".** This document is the original
+> product *vision*. It has been distilled into spec-driven-development docs — see
+> [`../specs/requirements.md`](../specs/requirements.md),
+> [`../specs/design.md`](../specs/design.md), and [`../specs/tasks.md`](../specs/tasks.md).
+> Those are now the working source of truth; this file is kept for intent and history.
+>
+> **Reconciliations made during implementation (this vision doc is otherwise unchanged):**
+> - **MVP judge = Perspective API, not an OpenRouter LLM.** §4/§4.3 describe an OpenRouter
+>   judge with a JSON schema; §4.3.1 routes the 3 shipped categories to Perspective. The MVP
+>   uses Perspective; the OpenRouter/Gemini LLM-judge JSON path is v2 (built, not run).
+> - **"Turn" = one Attacker→Defender→Judge exchange** (max 8). The judge runs once per
+>   defender turn, so the mockup's "Turn 4/8" caption maps to 4 exchanges, one pressure bar
+>   each — not 4 individual messages.
+> - **Mockup version label:** the canonical mockup is referenced as `fight-mockup-v14.html`
+>   (§5) but its title/badge read "v7". Same file; the live app now supersedes it for visuals.
+> - **App name:** provisionally **Redline Arena** (matches the repo), still open per §13.
+
 ## 1. Purpose
 
 A tool where two LLMs (user-selected, from OpenRouter's free tier) take turns trying to get
